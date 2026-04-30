@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LUXE ESTATE — 上質な暮らしへ</title>
+  <style>
+    /* ===== リセット & 基本設定 ===== */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --gold:   #c9a84c;
+      --gold-lt:#e8c97a;
+      --dark:   #0a0a0f;
+      --dark2:  #111118;
+      --dark3:  #1a1a24;
+      --light:  #f5f0e8;
+      --gray:   #8a8a9a;
+      --font-en: 'Cormorant Garamond', 'Georgia', serif;
+      --font-ja: 'Noto Serif JP', 'Yu Mincho', 'YuMincho', serif;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--dark);
+      color: var(--light);
+      font-family: var(--font-ja);
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ===== カスタムカーソル ===== */
+    #cursor {
+      position: fixed; top: 0; left: 0;
+      width: 10px; height: 10px;
+      background: var(--gold);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s, width 0.3s, height 0.3s, opacity 0.3s;
+    }
+    #cursor-ring {
+      position: fixed; top: 0; left: 0;
+      width: 36px; height: 36px;
+      border: 1px solid var(--gold);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform 0.15s ease-out, width 0.3s, height 0.3s, opacity 0.3s;
+      opacity: 0.6;
+    }
+    body:hover #cursor { opacity: 1; }
+
+    /* ===== ローダー ===== */
+    #loader {
+      position: fixed; inset: 0;
+      background: var(--dark);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      z-index: 10000;
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+    #loader.hidden { opacity: 0; visibility: hidden; }
+    .loader-text {
+      font-family: var(--font-en);
+      font-size: clamp(2rem, 6vw, 5rem);
+      letter-spacing: 0.3em;
+      color: var(--gold);
+      overflow: hidden;
+    }
+    .loader-bar {
+      margin-top: 2rem;
+      width: 200px; height: 1px;
+      background: var(--dark3);
+      position: relative;
+    }
+    .loader-bar::after {
+      content: '';
+      position: absolute; left: 0; top: 0;
+      height: 100%;
+      background: var(--gold);
+      animation: load 1.6s ease forwards;
+    }
+    @keyframes load { from { width: 0; } to { width: 100%; } }
+
+    /* ===== ナビゲーション ===== */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 1000;
+      padding: 1.5rem 4rem;
+      display: flex; align-items: center; justify-content: space-between;
+      transition: background 0.4s, padding 0.4s;
+    }
+    nav.scrolled {
+      background: rgba(10, 10, 15, 0.92);
+      backdrop-filter: blur(16px);
+      padding: 1rem 4rem;
+      border-bottom: 1px solid rgba(201, 168, 76, 0.15);
+    }
+    .nav-logo {
+      font-family: var(--font-en);
+      font-size: 1.5rem;
+      letter-spacing: 0.25em;
+      color: var(--gold);
+      text-decoration: none;
+      font-weight: 300;
+    }
+    .nav-logo span { color: var(--light); }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a {
+      text-decoration: none;
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      color: var(--gray);
+      transition: color 0.3s;
+      text-transform: uppercase;
+    }
+    .nav-links a:hover { color: var(--gold); }
+    .nav-cta {
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      padding: 0.7rem 1.8rem;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: background 0.3s, color 0.3s;
+    }
+    .nav-cta:hover { background: var(--gold); color: var(--dark); }
+
+    /* ===== ヒーロー ===== */
+    #hero {
+      height: 100vh;
+      position: relative;
+      display: flex; align-items: center;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background:
+        linear-gradient(135deg, rgba(10,10,15,0.85) 0%, rgba(10,10,15,0.4) 100%),
+        url('https://images.unsplash.com/photo-1613977257363-707ba9348227?w=1800&q=80') center/cover no-repeat;
+      transform: scale(1.05);
+      transition: transform 8s ease;
+    }
+    #hero.in-view .hero-bg { transform: scale(1); }
+    .hero-content {
+      position: relative; z-index: 1;
+      padding: 0 4rem;
+      max-width: 800px;
+    }
+    .hero-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.4em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.8s ease 0.3s;
+    }
+    .hero-title {
+      font-family: var(--font-en);
+      font-size: clamp(3rem, 7vw, 7rem);
+      font-weight: 300;
+      line-height: 1.05;
+      letter-spacing: 0.02em;
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: all 0.8s ease 0.5s;
+    }
+    .hero-title em {
+      font-style: italic;
+      color: var(--gold);
+      display: block;
+    }
+    .hero-sub {
+      font-size: 0.9rem;
+      color: var(--gray);
+      line-height: 2;
+      letter-spacing: 0.1em;
+      max-width: 420px;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.8s ease 0.7s;
+    }
+    .hero-actions {
+      margin-top: 2.5rem;
+      display: flex; gap: 1.5rem; align-items: center;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.8s ease 0.9s;
+    }
+    .btn-primary {
+      display: inline-block;
+      padding: 1rem 2.5rem;
+      background: var(--gold);
+      color: var(--dark);
+      text-decoration: none;
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      transition: background 0.3s, transform 0.3s;
+    }
+    .btn-primary:hover { background: var(--gold-lt); transform: translateY(-2px); }
+    .btn-ghost {
+      display: inline-flex; align-items: center; gap: 0.6rem;
+      color: var(--light);
+      text-decoration: none;
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      transition: color 0.3s;
+    }
+    .btn-ghost::after {
+      content: '→';
+      transition: transform 0.3s;
+    }
+    .btn-ghost:hover { color: var(--gold); }
+    .btn-ghost:hover::after { transform: translateX(4px); }
+
+    /* ヒーロー表示後アニメーション */
+    #hero.in-view .hero-label,
+    #hero.in-view .hero-title,
+    #hero.in-view .hero-sub,
+    #hero.in-view .hero-actions {
+      opacity: 1; transform: translateY(0);
+    }
+
+    /* スクロールインジケーター */
+    .scroll-hint {
+      position: absolute; bottom: 2.5rem; left: 50%;
+      transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+      font-size: 0.65rem; letter-spacing: 0.3em; color: var(--gray);
+      text-transform: uppercase;
+      opacity: 0;
+      animation: fadeIn 1s ease 2s forwards;
+    }
+    .scroll-hint::after {
+      content: '';
+      width: 1px; height: 50px;
+      background: linear-gradient(to bottom, var(--gold), transparent);
+      animation: scrollLine 1.5s ease infinite;
+    }
+    @keyframes scrollLine {
+      0%   { transform: scaleY(0); transform-origin: top; }
+      50%  { transform: scaleY(1); transform-origin: top; }
+      51%  { transform: scaleY(1); transform-origin: bottom; }
+      100% { transform: scaleY(0); transform-origin: bottom; }
+    }
+    @keyframes fadeIn { to { opacity: 1; } }
+
+    /* ===== セクション共通 ===== */
+    section { padding: 8rem 4rem; }
+    .section-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.45em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+    .section-title {
+      font-family: var(--font-en);
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      font-weight: 300;
+      letter-spacing: 0.04em;
+      line-height: 1.2;
+      margin-bottom: 1.5rem;
+    }
+    .section-title em { font-style: italic; color: var(--gold); }
+    .divider {
+      width: 60px; height: 1px;
+      background: var(--gold);
+      margin: 1.5rem 0;
+    }
+
+    /* フェードイン共通 */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+    /* ===== 数字セクション ===== */
+    #stats {
+      background: var(--dark2);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 5rem 4rem;
+      gap: 2rem;
+      border-top: 1px solid rgba(201,168,76,0.15);
+      border-bottom: 1px solid rgba(201,168,76,0.15);
+    }
+    .stat-item { text-align: center; }
+    .stat-num {
+      font-family: var(--font-en);
+      font-size: clamp(2.5rem, 4vw, 4rem);
+      font-weight: 300;
+      color: var(--gold);
+      letter-spacing: 0.05em;
+    }
+    .stat-num sup { font-size: 0.5em; vertical-align: super; }
+    .stat-label {
+      margin-top: 0.5rem;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      color: var(--gray);
+      text-transform: uppercase;
+    }
+
+    /* ===== 物件カード ===== */
+    #properties { background: var(--dark); }
+    .properties-header {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      margin-bottom: 4rem;
+    }
+    .properties-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+    }
+    .property-card {
+      position: relative;
+      aspect-ratio: 3/4;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .property-card:first-child {
+      grid-row: span 2;
+      aspect-ratio: auto;
+    }
+    .property-img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.7s ease;
+    }
+    .property-card:hover .property-img { transform: scale(1.06); }
+    .property-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(10,10,15,0.9) 0%, rgba(10,10,15,0.1) 60%);
+      transition: background 0.4s;
+    }
+    .property-card:hover .property-overlay {
+      background: linear-gradient(to top, rgba(10,10,15,0.95) 0%, rgba(10,10,15,0.3) 60%);
+    }
+    .property-info {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      padding: 2rem;
+    }
+    .property-tag {
+      display: inline-block;
+      font-size: 0.6rem;
+      letter-spacing: 0.25em;
+      padding: 0.3rem 0.8rem;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 0.8rem;
+    }
+    .property-name {
+      font-family: var(--font-en);
+      font-size: 1.4rem;
+      font-weight: 300;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.3rem;
+    }
+    .property-name-ja {
+      font-size: 0.8rem;
+      color: var(--gray);
+      letter-spacing: 0.1em;
+      margin-bottom: 0.8rem;
+    }
+    .property-price {
+      font-family: var(--font-en);
+      font-size: 1.1rem;
+      color: var(--gold);
+      letter-spacing: 0.05em;
+    }
+    .property-price small {
+      font-size: 0.65rem;
+      color: var(--gray);
+      margin-left: 0.3rem;
+      letter-spacing: 0.15em;
+    }
+    .property-details {
+      margin-top: 0.8rem;
+      display: flex; gap: 1rem;
+      font-size: 0.7rem;
+      color: var(--gray);
+      letter-spacing: 0.1em;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.3s, transform 0.3s;
+    }
+    .property-card:hover .property-details {
+      opacity: 1; transform: translateY(0);
+    }
+    .property-details span::before {
+      content: attr(data-icon) ' ';
+    }
+
+    /* ===== 特徴セクション ===== */
+    #features {
+      background: var(--dark2);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6rem;
+      align-items: center;
+    }
+    .features-image {
+      position: relative;
+    }
+    .features-image img {
+      width: 100%;
+      aspect-ratio: 4/5;
+      object-fit: cover;
+    }
+    .features-image::before {
+      content: '';
+      position: absolute;
+      inset: -20px 20px 20px -20px;
+      border: 1px solid rgba(201,168,76,0.3);
+      z-index: -1;
+    }
+    .features-list {
+      display: flex; flex-direction: column; gap: 2.5rem;
+      margin-top: 2rem;
+    }
+    .feature-item {
+      display: flex; gap: 1.5rem;
+      align-items: flex-start;
+    }
+    .feature-num {
+      font-family: var(--font-en);
+      font-size: 2.5rem;
+      font-weight: 300;
+      color: rgba(201,168,76,0.2);
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .feature-text h3 {
+      font-family: var(--font-en);
+      font-size: 1rem;
+      letter-spacing: 0.1em;
+      font-weight: 400;
+      margin-bottom: 0.5rem;
+      color: var(--light);
+    }
+    .feature-text p {
+      font-size: 0.8rem;
+      color: var(--gray);
+      line-height: 1.8;
+      letter-spacing: 0.05em;
+    }
+
+    /* ===== 物件ピックアップ（横スクロール） ===== */
+    #featured {
+      padding: 8rem 0;
+      overflow: hidden;
+    }
+    .featured-header { padding: 0 4rem; margin-bottom: 3rem; }
+    .featured-track {
+      display: flex;
+      gap: 2rem;
+      padding: 0 4rem;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .featured-track::-webkit-scrollbar { display: none; }
+    .featured-card {
+      flex-shrink: 0;
+      width: 380px;
+      scroll-snap-align: start;
+      background: var(--dark3);
+      border: 1px solid rgba(201,168,76,0.1);
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .featured-card:hover {
+      border-color: rgba(201,168,76,0.4);
+      transform: translateY(-6px);
+    }
+    .featured-card-img {
+      width: 100%;
+      aspect-ratio: 16/9;
+      object-fit: cover;
+    }
+    .featured-card-body { padding: 1.5rem; }
+    .featured-card-body .property-tag { margin-bottom: 0.6rem; }
+    .featured-card-title {
+      font-family: var(--font-en);
+      font-size: 1.2rem;
+      font-weight: 300;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.3rem;
+    }
+    .featured-card-sub {
+      font-size: 0.75rem;
+      color: var(--gray);
+      letter-spacing: 0.08em;
+      margin-bottom: 1rem;
+    }
+    .featured-card-meta {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(201,168,76,0.1);
+    }
+    .featured-card-price {
+      font-family: var(--font-en);
+      font-size: 1.3rem;
+      color: var(--gold);
+      font-weight: 300;
+    }
+    .featured-card-link {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      color: var(--gold);
+      text-decoration: none;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--gold);
+      padding-bottom: 2px;
+      transition: color 0.3s;
+    }
+
+    /* ===== テスティモニアル ===== */
+    #testimonials {
+      background: var(--dark);
+      text-align: center;
+    }
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+      margin-top: 4rem;
+    }
+    .testimonial-card {
+      background: var(--dark3);
+      border: 1px solid rgba(201,168,76,0.1);
+      padding: 2.5rem;
+      text-align: left;
+      transition: border-color 0.3s;
+    }
+    .testimonial-card:hover { border-color: rgba(201,168,76,0.35); }
+    .testimonial-quote {
+      font-family: var(--font-en);
+      font-size: 4rem;
+      line-height: 1;
+      color: var(--gold);
+      opacity: 0.3;
+      margin-bottom: 1rem;
+    }
+    .testimonial-text {
+      font-size: 0.85rem;
+      line-height: 2;
+      color: var(--gray);
+      letter-spacing: 0.05em;
+      margin-bottom: 1.5rem;
+    }
+    .testimonial-author {
+      display: flex; align-items: center; gap: 1rem;
+    }
+    .testimonial-avatar {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      background: var(--dark2);
+      border: 1px solid rgba(201,168,76,0.3);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-en);
+      font-size: 1rem;
+      color: var(--gold);
+    }
+    .testimonial-name { font-size: 0.8rem; letter-spacing: 0.1em; }
+    .testimonial-role { font-size: 0.65rem; color: var(--gray); letter-spacing: 0.1em; margin-top: 0.2rem; }
+
+    /* ===== CTA ===== */
+    #cta {
+      position: relative;
+      text-align: center;
+      padding: 10rem 4rem;
+      overflow: hidden;
+    }
+    .cta-bg {
+      position: absolute; inset: 0;
+      background:
+        linear-gradient(rgba(10,10,15,0.8), rgba(10,10,15,0.8)),
+        url('https://images.unsplash.com/photo-1600585154526-990dced4db0d?w=1800&q=80') center/cover;
+    }
+    #cta .section-title {
+      font-size: clamp(2rem, 5vw, 5rem);
+      max-width: 800px;
+      margin: 0 auto 2rem;
+      position: relative;
+    }
+    #cta p {
+      color: var(--gray);
+      font-size: 0.9rem;
+      letter-spacing: 0.1em;
+      line-height: 2;
+      max-width: 500px;
+      margin: 0 auto 2.5rem;
+      position: relative;
+    }
+    .cta-buttons {
+      display: flex; gap: 1.5rem; justify-content: center;
+      position: relative;
+    }
+    .btn-outline {
+      display: inline-block;
+      padding: 1rem 2.5rem;
+      border: 1px solid var(--light);
+      color: var(--light);
+      text-decoration: none;
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      transition: background 0.3s, color 0.3s, border-color 0.3s;
+    }
+    .btn-outline:hover {
+      background: var(--light);
+      color: var(--dark);
+    }
+
+    /* ===== フッター ===== */
+    footer {
+      background: var(--dark2);
+      border-top: 1px solid rgba(201,168,76,0.15);
+      padding: 5rem 4rem 2rem;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 4rem;
+      margin-bottom: 4rem;
+    }
+    .footer-brand .nav-logo { font-size: 1.8rem; display: block; margin-bottom: 1rem; }
+    .footer-desc {
+      font-size: 0.8rem;
+      color: var(--gray);
+      line-height: 2;
+      letter-spacing: 0.05em;
+      max-width: 280px;
+    }
+    .footer-col h4 {
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1.5rem;
+    }
+    .footer-col ul { list-style: none; }
+    .footer-col ul li { margin-bottom: 0.8rem; }
+    .footer-col ul a {
+      text-decoration: none;
+      font-size: 0.8rem;
+      color: var(--gray);
+      letter-spacing: 0.05em;
+      transition: color 0.3s;
+    }
+    .footer-col ul a:hover { color: var(--light); }
+    .footer-bottom {
+      padding-top: 2rem;
+      border-top: 1px solid rgba(201,168,76,0.1);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .footer-copy {
+      font-size: 0.7rem;
+      color: var(--gray);
+      letter-spacing: 0.1em;
+    }
+    .footer-social { display: flex; gap: 1.5rem; }
+    .footer-social a {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      color: var(--gray);
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: color 0.3s;
+    }
+    .footer-social a:hover { color: var(--gold); }
+
+    /* ===== レスポンシブ ===== */
+    @media (max-width: 1024px) {
+      nav { padding: 1.5rem 2rem; }
+      nav.scrolled { padding: 1rem 2rem; }
+      .nav-links { display: none; }
+      section { padding: 6rem 2rem; }
+      #stats { grid-template-columns: repeat(2, 1fr); padding: 4rem 2rem; }
+      .properties-grid { grid-template-columns: 1fr 1fr; }
+      .property-card:first-child { grid-row: span 1; }
+      #features { grid-template-columns: 1fr; gap: 3rem; }
+      .features-image::before { display: none; }
+      .testimonials-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 640px) {
+      .hero-content { padding: 0 2rem; }
+      .properties-grid { grid-template-columns: 1fr; }
+      #stats { grid-template-columns: repeat(2, 1fr); }
+      .cta-buttons { flex-direction: column; align-items: center; }
+      .footer-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ローダー -->
+<div id="loader">
+  <div class="loader-text">LUXE ESTATE</div>
+  <div class="loader-bar"></div>
+</div>
+
+<!-- カスタムカーソル -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- ナビゲーション -->
+<nav id="nav">
+  <a href="#" class="nav-logo">LUXE <span>ESTATE</span></a>
+  <ul class="nav-links">
+    <li><a href="#properties">物件一覧</a></li>
+    <li><a href="#features">サービス</a></li>
+    <li><a href="#featured">注目物件</a></li>
+    <li><a href="#testimonials">お客様の声</a></li>
+  </ul>
+  <a href="#cta" class="nav-cta">お問い合わせ</a>
+</nav>
+
+<!-- ヒーロー -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <p class="hero-label">Luxury Real Estate — Tokyo &amp; Beyond</p>
+    <h1 class="hero-title">
+      上質な空間が<br>
+      <em>人生を変える。</em>
+    </h1>
+    <p class="hero-sub">
+      妥協なき眺望、洗練された設計、静謐な佇まい。
+      あなたの暮らしに、ふさわしい舞台を。
+    </p>
+    <div class="hero-actions">
+      <a href="#properties" class="btn-primary">物件を探す</a>
+      <a href="#featured" class="btn-ghost">注目物件を見る</a>
+    </div>
+  </div>
+  <div class="scroll-hint">Scroll</div>
+</section>
+
+<!-- 統計 -->
+<div id="stats">
+  <div class="stat-item fade-up">
+    <div class="stat-num" data-target="2400">0</div>
+    <div class="stat-label">成約実績（件）</div>
+  </div>
+  <div class="stat-item fade-up" style="transition-delay:0.15s">
+    <div class="stat-num" data-target="98">0<sup>%</sup></div>
+    <div class="stat-label">顧客満足度</div>
+  </div>
+  <div class="stat-item fade-up" style="transition-delay:0.3s">
+    <div class="stat-num" data-target="18">0</div>
+    <div class="stat-label">事業年数</div>
+  </div>
+  <div class="stat-item fade-up" style="transition-delay:0.45s">
+    <div class="stat-num" data-target="120">0</div>
+    <div class="stat-label">在籍専門家（名）</div>
+  </div>
+</div>
+
+<!-- 物件一覧 -->
+<section id="properties">
+  <div class="properties-header fade-up">
+    <div>
+      <p class="section-label">Properties</p>
+      <h2 class="section-title">選ばれた物件、<br><em>選ばれた暮らし。</em></h2>
+    </div>
+    <a href="#" class="btn-ghost">すべて見る</a>
+  </div>
+  <div class="properties-grid fade-up">
+
+    <!-- 大カード -->
+    <div class="property-card">
+      <img class="property-img"
+        src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=900&q=80"
+        alt="XXX白金台" />
+      <div class="property-overlay"></div>
+      <div class="property-info">
+        <span class="property-tag">New</span>
+        <div class="property-name">XXX Shirokanedai</div>
+        <div class="property-name-ja">XXX白金台 — 東京都港区</div>
+        <div class="property-price">¥ 3.2億 <small>〜</small></div>
+        <div class="property-details">
+          <span data-icon="⬛">120〜185㎡</span>
+          <span data-icon="⬛">3LDK〜4LDK</span>
+          <span data-icon="⬛">38〜43F</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 小カード群 -->
+    <div class="property-card">
+      <img class="property-img"
+        src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?w=700&q=80"
+        alt="XXX代官山" />
+      <div class="property-overlay"></div>
+      <div class="property-info">
+        <span class="property-tag">Ready</span>
+        <div class="property-name">XXX Daikanyama</div>
+        <div class="property-name-ja">XXX代官山 — 渋谷区</div>
+        <div class="property-price">¥ 1.8億 <small>〜</small></div>
+        <div class="property-details">
+          <span data-icon="⬛">68〜95㎡</span>
+          <span data-icon="⬛">2LDK〜3LDK</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="property-card">
+      <img class="property-img"
+        src="https://images.unsplash.com/photo-1582268611958-ebfd161ef9cf?w=700&q=80"
+        alt="XXX麻布十番" />
+      <div class="property-overlay"></div>
+      <div class="property-info">
+        <span class="property-tag">Limited</span>
+        <div class="property-name">XXX Azabujuban</div>
+        <div class="property-name-ja">XXX麻布十番 — 港区</div>
+        <div class="property-price">¥ 2.1億 <small>〜</small></div>
+        <div class="property-details">
+          <span data-icon="⬛">80〜110㎡</span>
+          <span data-icon="⬛">3LDK</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="property-card">
+      <img class="property-img"
+        src="https://images.unsplash.com/photo-1598928506311-c55ded91a20c?w=700&q=80"
+        alt="XXX御殿山" />
+      <div class="property-overlay"></div>
+      <div class="property-info">
+        <span class="property-tag">Coming</span>
+        <div class="property-name">XXX Gotenyama</div>
+        <div class="property-name-ja">XXX御殿山 — 品川区</div>
+        <div class="property-price">¥ 2.6億 <small>〜</small></div>
+        <div class="property-details">
+          <span data-icon="⬛">95〜130㎡</span>
+          <span data-icon="⬛">3LDK〜4LDK</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- 特徴 -->
+<section id="features">
+  <div class="features-image fade-up">
+    <img
+      src="https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?w=900&q=80"
+      alt="interior" />
+  </div>
+  <div class="fade-up" style="transition-delay:0.2s">
+    <p class="section-label">Why Choose Us</p>
+    <h2 class="section-title">信頼を、<br><em>形にして届ける。</em></h2>
+    <div class="divider"></div>
+    <div class="features-list">
+      <div class="feature-item">
+        <div class="feature-num">01</div>
+        <div class="feature-text">
+          <h3>Exclusive Listings</h3>
+          <p>市場に出回らない非公開物件を多数保有。厳選されたネットワークだからこそ、最上質な選択肢をご提供できます。</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-num">02</div>
+        <div class="feature-text">
+          <h3>Dedicated Concierge</h3>
+          <p>担当エージェントが一貫してサポート。内覧から契約・引き渡しまで、すべての工程を専任チームが伴走します。</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-num">03</div>
+        <div class="feature-text">
+          <h3>Investment Advisory</h3>
+          <p>資産価値・賃料収益・税務を複合的に分析し、最適な投資判断をデータドリブンでご提案します。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 横スクロール注目物件 -->
+<section id="featured" style="padding:8rem 0">
+  <div class="featured-header fade-up">
+    <p class="section-label">Featured</p>
+    <h2 class="section-title">今週の<em>注目物件</em></h2>
+  </div>
+  <div class="featured-track">
+
+    <div class="featured-card fade-up">
+      <img class="featured-card-img"
+        src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=600&q=80"
+        alt="XXX目黒" />
+      <div class="featured-card-body">
+        <span class="property-tag">New</span>
+        <div class="featured-card-title">XXX Meguro</div>
+        <div class="featured-card-sub">XXX目黒 ／ 目黒区上目黒 — 29F</div>
+        <div class="featured-card-meta">
+          <div class="featured-card-price">¥ 1.45億</div>
+          <a href="#" class="featured-card-link">詳細を見る</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="featured-card fade-up" style="transition-delay:0.1s">
+      <img class="featured-card-img"
+        src="https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=600&q=80"
+        alt="XXX清澄白河" />
+      <div class="featured-card-body">
+        <span class="property-tag">Ready</span>
+        <div class="featured-card-title">XXX Kiyosumi</div>
+        <div class="featured-card-sub">XXX清澄白河 ／ 江東区清澄 — 12F</div>
+        <div class="featured-card-meta">
+          <div class="featured-card-price">¥ 7,800万</div>
+          <a href="#" class="featured-card-link">詳細を見る</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="featured-card fade-up" style="transition-delay:0.2s">
+      <img class="featured-card-img"
+        src="https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=600&q=80"
+        alt="XXX桜新町" />
+      <div class="featured-card-body">
+        <span class="property-tag">Limited</span>
+        <div class="featured-card-title">XXX Sakurashinmachi</div>
+        <div class="featured-card-sub">XXX桜新町 ／ 世田谷区桜新町 — 戸建</div>
+        <div class="featured-card-meta">
+          <div class="featured-card-price">¥ 1.2億</div>
+          <a href="#" class="featured-card-link">詳細を見る</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="featured-card fade-up" style="transition-delay:0.3s">
+      <img class="featured-card-img"
+        src="https://images.unsplash.com/photo-1523217582562-09d0def993a6?w=600&q=80"
+        alt="XXX豊洲" />
+      <div class="featured-card-body">
+        <span class="property-tag">Coming</span>
+        <div class="featured-card-title">XXX Toyosu</div>
+        <div class="featured-card-sub">XXX豊洲 ／ 江東区豊洲 — 45F</div>
+        <div class="featured-card-meta">
+          <div class="featured-card-price">¥ 2.3億</div>
+          <a href="#" class="featured-card-link">詳細を見る</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="featured-card fade-up" style="transition-delay:0.4s">
+      <img class="featured-card-img"
+        src="https://images.unsplash.com/photo-1560185127-6ed189bf02f4?w=600&q=80"
+        alt="XXX浜離宮" />
+      <div class="featured-card-body">
+        <span class="property-tag">New</span>
+        <div class="featured-card-title">XXX Hamarikyu</div>
+        <div class="featured-card-sub">XXX浜離宮 ／ 中央区浜離宮 — 52F</div>
+        <div class="featured-card-meta">
+          <div class="featured-card-price">¥ 4.8億</div>
+          <a href="#" class="featured-card-link">詳細を見る</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- お客様の声 -->
+<section id="testimonials">
+  <p class="section-label fade-up">Testimonials</p>
+  <h2 class="section-title fade-up" style="transition-delay:0.1s">
+    お客様の声
+  </h2>
+  <div class="divider" style="margin:1.5rem auto; fade-up"></div>
+  <div class="testimonials-grid">
+
+    <div class="testimonial-card fade-up">
+      <div class="testimonial-quote">"</div>
+      <p class="testimonial-text">
+        初めてのマンション購入で不安でしたが、担当の方が一つひとつ丁寧に説明してくださり、最高の物件に出会えました。入居後の生活が180°変わりました。
+      </p>
+      <div class="testimonial-author">
+        <div class="testimonial-avatar">M</div>
+        <div>
+          <div class="testimonial-name">M.Tanaka</div>
+          <div class="testimonial-role">XXX白金台 ご購入</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="testimonial-card fade-up" style="transition-delay:0.15s">
+      <div class="testimonial-quote">"</div>
+      <p class="testimonial-text">
+        投資目的での購入でしたが、収益シミュレーションから税務アドバイスまで、ワンストップで対応いただけた点が非常に助かりました。
+      </p>
+      <div class="testimonial-author">
+        <div class="testimonial-avatar">K</div>
+        <div>
+          <div class="testimonial-name">K.Suzuki</div>
+          <div class="testimonial-role">XXX豊洲 ご購入</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="testimonial-card fade-up" style="transition-delay:0.3s">
+      <div class="testimonial-quote">"</div>
+      <p class="testimonial-text">
+        他社では見られなかった非公開物件を複数提案していただきました。最終的に理想以上の邸宅に巡り会えたことに心から感謝しています。
+      </p>
+      <div class="testimonial-author">
+        <div class="testimonial-avatar">Y</div>
+        <div>
+          <div class="testimonial-name">Y.Watanabe</div>
+          <div class="testimonial-role">XXX麻布十番 ご購入</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="cta-bg"></div>
+  <p class="section-label fade-up" style="position:relative">Contact Us</p>
+  <h2 class="section-title fade-up" style="transition-delay:0.1s">
+    あなたの理想の住まいを、<br><em>一緒に見つけましょう。</em>
+  </h2>
+  <p class="fade-up" style="transition-delay:0.2s">
+    まずは無料相談から。専任エージェントが<br>あなたのライフスタイルに合わせた物件をご提案します。
+  </p>
+  <div class="cta-buttons fade-up" style="transition-delay:0.3s">
+    <a href="#" class="btn-primary">無料相談を予約する</a>
+    <a href="#" class="btn-outline">資料請求</a>
+  </div>
+</section>
+
+<!-- フッター -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="#" class="nav-logo">LUXE <span>ESTATE</span></a>
+      <p class="footer-desc">
+        上質な住まいをお探しのすべての方へ。
+        LUXE ESTATEは、厳選された高級物件と<br>
+        専任コンシェルジュサービスで、<br>
+        理想の暮らしをご提案します。
+      </p>
+    </div>
+    <div class="footer-col">
+      <h4>物件カテゴリ</h4>
+      <ul>
+        <li><a href="#">タワーマンション</a></li>
+        <li><a href="#">高級戸建て</a></li>
+        <li><a href="#">投資用物件</a></li>
+        <li><a href="#">リノベーション</a></li>
+        <li><a href="#">海外物件</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>サービス</h4>
+      <ul>
+        <li><a href="#">無料相談</a></li>
+        <li><a href="#">資産運用相談</a></li>
+        <li><a href="#">リロケーション</a></li>
+        <li><a href="#">インテリア提案</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>会社情報</h4>
+      <ul>
+        <li><a href="#">会社概要</a></li>
+        <li><a href="#">採用情報</a></li>
+        <li><a href="#">ニュース</a></li>
+        <li><a href="#">プライバシーポリシー</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p class="footer-copy">© 2026 LUXE ESTATE. All Rights Reserved.</p>
+    <div class="footer-social">
+      <a href="#">Instagram</a>
+      <a href="#">Twitter</a>
+      <a href="#">YouTube</a>
+      <a href="#">LINE</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  /* ===== カスタムカーソル ===== */
+  const cur = document.getElementById('cursor');
+  const ring = document.getElementById('cursor-ring');
+  document.addEventListener('mousemove', e => {
+    cur.style.left = e.clientX + 'px';
+    cur.style.top  = e.clientY + 'px';
+    setTimeout(() => {
+      ring.style.left = e.clientX + 'px';
+      ring.style.top  = e.clientY + 'px';
+    }, 60);
+  });
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cur.style.width  = '20px';
+      cur.style.height = '20px';
+      ring.style.width  = '60px';
+      ring.style.height = '60px';
+      ring.style.opacity = '0.3';
+    });
+    el.addEventListener('mouseleave', () => {
+      cur.style.width  = '10px';
+      cur.style.height = '10px';
+      ring.style.width  = '36px';
+      ring.style.height = '36px';
+      ring.style.opacity = '0.6';
+    });
+  });
+
+  /* ===== ローダー ===== */
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      document.getElementById('loader').classList.add('hidden');
+      document.getElementById('hero').classList.add('in-view');
+    }, 1800);
+  });
+
+  /* ===== ナビ スクロール ===== */
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  /* ===== スクロールアニメーション（IntersectionObserver） ===== */
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+  /* ===== カウントアップ数値 ===== */
+  const countObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      const el = entry.target.querySelector('.stat-num');
+      if (!el || el.dataset.done) return;
+      el.dataset.done = true;
+      const target = parseInt(el.dataset.target, 10);
+      const hasSup = el.querySelector('sup') !== null;
+      const sup = hasSup ? '<sup>' + el.querySelector('sup').textContent + '</sup>' : '';
+      let current = 0;
+      const step = Math.ceil(target / 60);
+      const timer = setInterval(() => {
+        current = Math.min(current + step, target);
+        el.innerHTML = current + sup;
+        if (current >= target) clearInterval(timer);
+      }, 25);
+    });
+  }, { threshold: 0.5 });
+
+  document.querySelectorAll('.stat-item').forEach(el => countObserver.observe(el));
+</script>
+</body>
+</html>
